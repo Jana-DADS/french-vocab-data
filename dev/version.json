@@ -3,13 +3,13 @@
     "version": "4.1",
     "date": "2026-11-23",
     "wordCount": 5132,
-    "description": "DEV — vocabulary 4.1"
+    "description": "Vocabulary 4.1: full review — split cards, removed duplicates, corrected meanings, new sentences, usage notes"
   },
   "app": {
-    "version": "3.2.1-dev",
-    "date": "2026-11-23",
+    "version": "3.3.0",
+    "date": "2026-12-28",
     "changes": [
-      "Testing environment — DEV branch"
+      "New Words: By Level – learn the new words of one level (A1 … C2) in the learning order of your dictionary"
     ]
   }
 }
