@@ -6,10 +6,11 @@
     "description": "Vocabulary 4.1: full review — split cards, removed duplicates, corrected meanings, new sentences, usage notes"
   },
   "app": {
-    "version": "3.3.0",
-    "date": "2026-12-28",
+    "version": "3.3.1",
+    "date": "2026-12-31",
     "changes": [
-      "New Words: By Level – learn the new words of one level (A1 … C2) in the learning order of your dictionary"
+      "In the dictionary ordered by level, New Words no longer offers By Level: the words already come in the order A1 → C2",
+      "The dictionary ordered by frequency is unchanged: New Words still has By Frequency, By Topic and By Level"
     ]
   }
 }

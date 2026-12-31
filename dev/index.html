@@ -95,7 +95,7 @@ const PAIR_MODES = ["EN → FR","FR → EN"];
 
 const DEFAULT_VOCAB_URL = "https://raw.githubusercontent.com/Jana-DADS/french-vocab-data/main/french_vocab.csv";
 const VERSION_JSON_URL = "https://raw.githubusercontent.com/Jana-DADS/french-vocab-data/main/dev/version.json";
-const APP_VERSION = "3.3.0";
+const APP_VERSION = "3.3.1";
 // Reset stats on new version
 (function() {
   localStorage.setItem("frAppVersion", APP_VERSION);
@@ -748,6 +748,8 @@ function Dashboard({ words, progress, settings, setSettings, introducedWords, ne
 
 // ── Shared filter/mode UI ─────────────────────────────────────────────────
 function TileFilters({ pairMode, onPairMode, filterMode, onFilterMode, filterCategory, onFilterCategory, filterLevel, onFilterLevel, isReview, sessionMode, onSessionMode }) {
+  // a "By Level" saved earlier in New Words of the level dictionary is shown as the normal order
+  const fm = !isReview && DICT === "level" && filterMode === "level" ? "frequency" : filterMode;
   return (<>
     <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
       {PAIR_MODES.map(m => (
@@ -761,16 +763,17 @@ function TileFilters({ pairMode, onPairMode, filterMode, onFilterMode, filterCat
       ))}
     </div>
     <div style={{ display:"flex", gap:6, alignItems:"center", flexWrap:"wrap" }}>
-      {["frequency","topic","level"].map(m => (
+      {/* the level dictionary is already ordered A1 → C2, so New Words does not need By Level there */}
+      {(isReview || DICT !== "level" ? ["frequency","topic","level"] : ["frequency","topic"]).map(m => (
         <button key={m} onClick={() => onFilterMode(m)} style={{
           padding:"4px 12px", borderRadius:20, fontSize:12, fontWeight:500,
-          background: filterMode===m ? "var(--accent-light)" : "var(--surface2)",
-          color: filterMode===m ? "var(--accent)" : "var(--text2)",
-          border: filterMode===m ? "1px solid var(--accent)" : "1px solid var(--border)",
+          background: fm===m ? "var(--accent-light)" : "var(--surface2)",
+          color: fm===m ? "var(--accent)" : "var(--text2)",
+          border: fm===m ? "1px solid var(--accent)" : "1px solid var(--border)",
           transition:"all 0.15s"
         }}>{m==="frequency" ? ORDER_LABEL : m==="topic" ? "By Topic" : "By Level"}</button>
       ))}
-      {filterMode==="topic" && (
+      {fm==="topic" && (
         <select value={filterCategory}
           onChange={e => onFilterCategory(e.target.value)}
           style={{ padding:"4px 10px", borderRadius:20, fontSize:12, border:"1px solid var(--border)",
@@ -778,7 +781,7 @@ function TileFilters({ pairMode, onPairMode, filterMode, onFilterMode, filterCat
           {CATEGORIES.map(c => <option key={c}>{c}</option>)}
         </select>
       )}
-      {filterMode==="level" && (
+      {fm==="level" && (
         <select value={filterLevel || "All"}
           onChange={e => onFilterLevel(e.target.value)}
           style={{ padding:"4px 10px", borderRadius:20, fontSize:12, border:"1px solid var(--border)",
@@ -994,7 +997,7 @@ function Flashcards({ setSettings, words, progress, settings, setDifficulty, mar
         });
       }
       return [...sortPool(notYetToday), ...sortPool(alreadyToday)]; // no limit - infinite cycling
-    } else if (fm === "level" && (settings.learnFilterLevel || "All") !== "All") {
+    } else if (fm === "level" && DICT !== "level" && (settings.learnFilterLevel || "All") !== "All") {
       // New words, By Level: the unseen words of the chosen level, in the learning order. They count as taught.
       return words.filter(w => !progress[w.id] && w.level === settings.learnFilterLevel).sort((a, b) => ord(a) - ord(b));
     } else if (fm === "topic" && fc !== "All") {
@@ -1046,7 +1049,7 @@ function Flashcards({ setSettings, words, progress, settings, setDifficulty, mar
   const filterLabel = !isReview
     ? (settings.learnFilterMode === "topic" && settings.learnFilterCategory !== "All"
         ? `By Topic · ${settings.learnFilterCategory}`
-        : settings.learnFilterMode === "level" && (settings.learnFilterLevel || "All") !== "All"
+        : settings.learnFilterMode === "level" && DICT !== "level" && (settings.learnFilterLevel || "All") !== "All"
           ? `By Level · ${settings.learnFilterLevel}`
           : ORDER_LABEL)
     : settings.reviewFilterMode === "topic" && settings.reviewFilterCategory !== "All"
